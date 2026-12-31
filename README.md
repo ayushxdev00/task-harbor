@@ -1,46 +1,61 @@
 # TaskHarbor
 
-TaskHarbor is a small, dependency-free, persistent background-job queue built with Python and SQLite. It demonstrates durable job storage, atomic job claiming, retry handling, a simple CLI, and testable queue state transitions.
+TaskHarbor demonstrates a persistent background-job queue in two environments:
 
-## Requirements
-- Python 3.10+
-- No third-party runtime dependencies
+- **Local learning version:** Python 3.10+ and SQLite, with a small CLI and unit tests.
+- **Deployed serverless version:** Node.js API routes on Vercel with Neon PostgreSQL storage and a browser dashboard.
 
-## Quick start
+## Local Python quick start
 
 ```bash
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows: .venv\\Scripts\\activate
 # macOS/Linux: source .venv/bin/activate
 python -m taskharbor.cli --db jobs.db enqueue send_email --payload '{"to":"demo@example.com"}'
 python -m taskharbor.cli --db jobs.db list
 python -m taskharbor.cli --db jobs.db claim
+python -m unittest discover -s tests -v
 ```
 
-The `claim` command marks the oldest queued job as running. Application code can use the library to complete or fail a claimed job:
+The Python queue supports durable storage, atomic claiming, retries, completion/failure transitions, and a CLI.
 
-```python
-from taskharbor import JobQueue
+## Vercel + Neon deployment
 
-queue = JobQueue("jobs.db")
-job_id = queue.enqueue("generate_report", {"month": "December"})
-job = queue.claim()
-if job:
-    try:
-        # Run the handler for job["name"] using job["payload"].
-        queue.complete(job["id"], {"message": "Report generated"})
-    except Exception as exc:
-        queue.fail(job["id"], str(exc))
+The deployed version uses `@neondatabase/serverless` and the `POSTGRES_URL` environment variable (with `DATABASE_URL` as a fallback). The Neon Marketplace integration should inject this value into the Vercel project for Preview and Production.
+
+### API
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/health` | Check database connectivity |
+| GET | `/api/jobs` | List the latest 100 jobs |
+| GET | `/api/jobs?status=queued` | Filter jobs by status |
+| POST | `/api/jobs` | Enqueue a job |
+| POST | `/api/worker` | Protected worker actions: `claim`, `complete`, `fail` |
+
+Example enqueue request:
+
+```json
+{ "name": "generate_report", "payload": { "month": "December" }, "max_attempts": 3 }
 ```
 
-Failed jobs are returned to `queued` while attempts remain; after the configured maximum, they become `failed`. Claiming uses a SQLite `BEGIN IMMEDIATE` transaction so concurrent workers do not claim the same queued job.
+Worker calls require `Authorization: Bearer <WORKER_API_TOKEN>`. Set a strong `WORKER_API_TOKEN` in Vercel before connecting an external worker. The claim operation is one atomic PostgreSQL statement using `FOR UPDATE SKIP LOCKED`, so concurrent workers do not receive the same queued job.
+
+### Important serverless limitation
+
+Vercel Functions are request-driven; they are not an always-on worker supervisor. This repository provides the durable queue and protected worker API, but **does not run jobs continuously by itself**. Connect a separate worker runtime or scheduled process to poll `/api/worker` to execute jobs. Do not enqueue sensitive or production jobs into a public demo without adding authentication and rate limiting to the enqueue/list endpoints.
+
+### Environment
+
+- `POSTGRES_URL` — provided by the Neon Vercel integration.
+- `DATABASE_URL` — supported fallback.
+- `WORKER_API_TOKEN` — optional until a worker is connected; required by the worker endpoint.
+
+For local serverless API development, install dependencies with `npm install` and use Vercel's local development workflow with the environment variables above. The Python/SQLite learning version does not require Node.js or a database service.
 
 ## Tests
 
 ```bash
 python -m unittest discover -s tests -v
+npm test
 ```
-
-## Current scope
-
-This is a compact learning project, not a production distributed queue. It does not include a continuously running worker supervisor, scheduling, distributed locking across multiple database hosts, or a web API. SQLite is intended for a local/single-host deployment. A serverless deployment needs external persistent storage and a worker architecture suitable for the hosting platform.
