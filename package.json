@@ -7,7 +7,9 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "worker": "node worker.js",
+    "worker:once": "node worker.js --once"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.2"
