@@ -1,4 +1,4 @@
-import { sql, ensureSchema, sendJson, readJson } from "./_db.js";
+import { sql, ensureSchema, sendJson, readJson } from "../lib/db.js";
 
 function authorized(req) {
   const expected = process.env.WORKER_API_TOKEN;
