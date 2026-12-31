@@ -26,14 +26,14 @@
   </style>
 </head>
 <body><main>
-  <header><div><h1>Task<span>Harbor</span></h1><p>A persistent job queue, ready for serverless workflows.</p></div><span class="badge">NEON POSTGRES · VERCEL</span></header>
+  <header><div><h1>Task<span>Harbor</span></h1><p>A persistent job queue, ready for serverless workflows. Public demo with rate-limited API access.</p></div><span class="badge">NEON POSTGRES · VERCEL</span></header>
   <div class="grid">
     <section class="card">
-      <h2>Enqueue a job</h2>
+      <h2>Enqueue a demo job</h2><p style="font-size:12px;margin-top:-10px">Public shared demo: do not enter passwords, personal details, or confidential data.</p>
       <form id="job-form">
         <label for="name">Job name</label><input id="name" maxlength="120" required placeholder="generate_report">
         <label for="payload">JSON payload</label><textarea id="payload">{ "month": "December" }</textarea>
-        <label for="attempts">Maximum attempts</label><select id="attempts"><option>1</option><option>2</option><option selected>3</option><option>5</option><option>10</option></select>
+        <label for="attempts">Maximum attempts</label><select id="attempts"><option>1</option><option>2</option><option selected>3</option><option>5</option></select>
         <button type="submit">Add to queue</button>
       </form><p id="notice" role="status"></p>
     </section>
