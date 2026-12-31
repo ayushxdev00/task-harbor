@@ -43,7 +43,7 @@ Worker calls require `Authorization: Bearer <WORKER_API_TOKEN>`. Set a strong `W
 
 ### Important serverless limitation
 
-Vercel Functions are request-driven; they are not an always-on worker supervisor. This repository provides the durable queue and protected worker API, but **does not run jobs continuously by itself**. Connect a separate worker runtime or scheduled process to poll `/api/worker` to execute jobs. Do not enqueue sensitive or production jobs into a public demo without adding authentication and rate limiting to the enqueue/list endpoints.
+Vercel Functions are request-driven; they are not an always-on worker supervisor. This repository provides the durable queue and protected worker API, but **does not run jobs continuously by itself**. Connect a separate worker runtime or scheduled process to poll `/api/worker` to execute jobs. Public demo safeguards: the enqueue route is limited to 5 requests per client IP per minute, the list route to 60 requests per IP per minute, job payloads are capped at 4 KB, and public list/create responses omit payloads, results, worker IDs, and internal error details. Rate limits are enforced in Neon. This is a learning demo, not a production multi-tenant queue: do not submit confidential or personal data.
 
 ### Environment
 
