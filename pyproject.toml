@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "taskharbor"
+version = "1.0.0"
+description = "A lightweight persistent SQLite-backed background job queue"
+requires-python = ">=3.10"
+
+[project.scripts]
+taskharbor = "taskharbor.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["taskharbor*"]
