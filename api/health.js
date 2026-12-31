@@ -1,4 +1,4 @@
-import { sql, sendJson } from "./_db.js";
+import { sql, sendJson } from "../lib/db.js";
 
 export default async function handler(_req, res) {
   try {
