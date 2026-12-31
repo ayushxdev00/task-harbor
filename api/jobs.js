@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { sql, ensureSchema, sendJson, readJson } from "./_db.js";
+import { sql, ensureSchema, sendJson, readJson } from "../lib/db.js";
 
 export default async function handler(req, res) {
   try {
